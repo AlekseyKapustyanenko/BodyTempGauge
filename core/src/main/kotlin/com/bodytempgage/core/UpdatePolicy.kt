@@ -16,7 +16,24 @@ data class AppVersion(val parts: List<Int>) : Comparable<AppVersion> {
 
     override fun toString(): String = parts.joinToString(".")
 
+    /**
+     * The watch app's versionCode for this version, as the release workflow assigns it:
+     * `100000 + X*10000 + Y*100 + Z`.
+     */
+    fun wearVersionCode(): Long =
+        WEAR_VERSION_CODE_OFFSET + parts.getOrElse(0) { 0 } * 10_000L +
+            parts.getOrElse(1) { 0 } * 100L + parts.getOrElse(2) { 0 }
+
     companion object {
+        const val WEAR_VERSION_CODE_OFFSET = 100_000L
+
+        /** Inverse of [wearVersionCode]; null for codes outside the watch app's range. */
+        fun fromWearVersionCode(code: Long): AppVersion? {
+            val c = code - WEAR_VERSION_CODE_OFFSET
+            if (c < 0 || c >= WEAR_VERSION_CODE_OFFSET) return null
+            return AppVersion(listOf((c / 10_000).toInt(), (c / 100 % 100).toInt(), (c % 100).toInt()))
+        }
+
         fun parse(text: String): AppVersion? {
             val core = text.trim().removePrefix("v").removePrefix("V")
                 .substringBefore('-').substringBefore('+')

@@ -21,9 +21,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.security.MessageDigest
 
-private val Context.updateStore by preferencesDataStore(name = "updates")
+internal val Context.updateStore by preferencesDataStore(name = "updates")
 
 /** What the update UI should show. */
 sealed interface UpdateState {
@@ -76,6 +75,9 @@ class UpdateManager(context: Context, private val scope: CoroutineScope) {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
+    /** Updating the watch app from this phone over the Data Layer. */
+    val watch = WatchUpdater(appContext, scope)
+
     /** Last successful fetch, reused by automatic checks within the interval. */
     private var cached: ReleaseInfo? = null
     private var cachedAtMillis = 0L
@@ -99,6 +101,7 @@ class UpdateManager(context: Context, private val scope: CoroutineScope) {
             val release = cached?.takeIf { now - cachedAtMillis < UpdatePolicy.AUTO_CHECK_INTERVAL_MILLIS }
                 ?: runCatching { fetch() }.getOrNull()
                 ?: return@launch
+            watch.evaluate(release, manual = false)
             val prefs = store.data.first()
             if (UpdatePolicy.shouldOffer(
                     latest = release.version,
@@ -121,6 +124,7 @@ class UpdateManager(context: Context, private val scope: CoroutineScope) {
         job = scope.launch {
             _state.value = runCatching { fetch() }.fold(
                 onSuccess = { release ->
+                    watch.evaluate(release, manual = true)
                     val newer = UpdatePolicy.shouldOffer(
                         latest = release.version,
                         installed = installedVersion,
@@ -167,15 +171,8 @@ class UpdateManager(context: Context, private val scope: CoroutineScope) {
                     mkdirs()
                 }
                 val apk = File(dir, release.apkName.substringAfterLast('/').ifEmpty { "update.apk" })
-                GitHubReleases.download(release.apkUrl, apk) { progress ->
+                GitHubReleases.downloadVerified(release.apkUrl, release.apkName, release.checksumsUrl, apk) { progress ->
                     _state.value = UpdateState.Downloading(release, progress)
-                }
-                release.checksumsUrl?.let { url ->
-                    val expected = GitHubReleases.expectedSha256(url, release.apkName)
-                    if (expected != null && !expected.equals(sha256(apk), ignoreCase = true)) {
-                        apk.delete()
-                        error("Checksum mismatch")
-                    }
                 }
                 if (!SigningCheck.sameSigner(appContext, apk)) {
                     apk.delete()
@@ -212,19 +209,6 @@ class UpdateManager(context: Context, private val scope: CoroutineScope) {
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         appContext.startActivity(intent)
-    }
-
-    private suspend fun sha256(file: File): String = withContext(Dispatchers.IO) {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                digest.update(buffer, 0, n)
-            }
-        }
-        digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private class SignatureMismatchException : Exception("Signed with a different key")

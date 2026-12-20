@@ -287,6 +287,7 @@ private fun UpdatesCard(updates: UpdateManager) {
     val scope = rememberCoroutineScope()
     val checkEnabled by updates.checkEnabled.collectAsStateWithLifecycle(initialValue = true)
     val state by updates.state.collectAsStateWithLifecycle()
+    val watches by updates.watch.watches.collectAsStateWithLifecycle()
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -308,6 +309,13 @@ private fun UpdatesCard(updates: UpdateManager) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            for (w in watches) {
+                Text(
+                    text = stringResource(R.string.watch_version, w.name, w.version),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val status = when (val st = state) {
                 UpdateState.Checking -> stringResource(R.string.updates_checking)
                 UpdateState.UpToDate -> stringResource(R.string.updates_up_to_date)

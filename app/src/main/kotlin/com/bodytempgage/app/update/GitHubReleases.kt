@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 
 /** The newest published release and its phone APK. */
 data class ReleaseInfo(
@@ -19,6 +20,9 @@ data class ReleaseInfo(
     val apkUrl: String,
     /** `SHA256SUMS` asset, when the release has one. */
     val checksumsUrl: String?,
+    /** Watch APK of the same release, when it has one. */
+    val wearApkName: String?,
+    val wearApkUrl: String?,
     val pageUrl: String,
 )
 
@@ -30,6 +34,7 @@ object GitHubReleases {
 
     /** Asset name prefix of the phone APK, as published by the release workflow. */
     private const val PHONE_APK_PREFIX = "BodyTempGage-phone-"
+    private const val WEAR_APK_PREFIX = "BodyTempGage-wear-"
 
     private const val TIMEOUT_MILLIS = 15_000
 
@@ -40,6 +45,8 @@ object GitHubReleases {
         var apkName: String? = null
         var apkUrl: String? = null
         var sumsUrl: String? = null
+        var wearName: String? = null
+        var wearUrl: String? = null
         for (i in 0 until assets.length()) {
             val asset = assets.getJSONObject(i)
             val name = asset.getString("name")
@@ -48,6 +55,10 @@ object GitHubReleases {
                 name.startsWith(PHONE_APK_PREFIX) && name.endsWith(".apk") -> {
                     apkName = name
                     apkUrl = url
+                }
+                name.startsWith(WEAR_APK_PREFIX) && name.endsWith(".apk") -> {
+                    wearName = name
+                    wearUrl = url
                 }
                 name == "SHA256SUMS" -> sumsUrl = url
             }
@@ -58,6 +69,8 @@ object GitHubReleases {
             apkName = apkName ?: throw IOException("No phone APK in the latest release"),
             apkUrl = apkUrl!!,
             checksumsUrl = sumsUrl,
+            wearApkName = wearName,
+            wearApkUrl = wearUrl,
             pageUrl = json.optString("html_url"),
         )
     }
@@ -103,6 +116,39 @@ object GitHubReleases {
                 conn.disconnect()
             }
         }
+
+    /**
+     * Download asset [name] from [url] into [target] and check it against the release's
+     * `SHA256SUMS` ([checksumsUrl]) when there is one; a mismatch deletes the file and throws.
+     */
+    suspend fun downloadVerified(
+        url: String,
+        name: String,
+        checksumsUrl: String?,
+        target: File,
+        onProgress: (Float?) -> Unit,
+    ) {
+        download(url, target, onProgress)
+        if (checksumsUrl == null) return
+        val expected = expectedSha256(checksumsUrl, name) ?: return
+        if (!expected.equals(sha256(target), ignoreCase = true)) {
+            target.delete()
+            throw IOException("Checksum mismatch")
+        }
+    }
+
+    private suspend fun sha256(file: File): String = withContext(Dispatchers.IO) {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     private fun get(url: String, accept: String): String {
         val conn = open(url, accept)

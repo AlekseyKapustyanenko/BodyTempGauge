@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
 
+    <!-- Updates sent from the phone app over Bluetooth (Data Layer); the user confirms each one. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".WearApp"
         android:allowBackup="true"
@@ -56,6 +59,25 @@
             android:name=".service.MonitorService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+
+        <!-- Receives a new version of this app from the phone over the Data Layer. -->
+        <service
+            android:name=".update.WearUpdateReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/update" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".update.InstallActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity="com.bodytempgage.update" />
 
         <!-- "Temperature" tile: current body/gauge reading at a glance. -->
         <service

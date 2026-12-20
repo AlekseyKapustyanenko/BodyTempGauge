@@ -47,7 +47,14 @@ release's `SHA256SUMS` and its signing certificate against the installed app's, 
 opens the system installer through a `FileProvider`. This relies on the asset names
 written by the release workflow, and on every release being signed with the same key:
 set the signing secrets below, or each release gets a new throwaway key and cannot be
-installed over the previous one. The check can be turned off in Settings; it is the
+installed over the previous one.
+
+The watch is updated from the phone, the same way as in To GIS with love: the watch app
+advertises its versionCode as a Data Layer capability (`WearUpdateContract`), the phone
+(`WatchUpdater`) offers the release's `BodyTempGage-wear-*.apk` to a watch with an older
+version, downloads and verifies it, and streams it over a `ChannelClient` channel
+(`/update/wear-apk`). On the watch, `WearUpdateReceiver` stores it and `InstallActivity`
+installs it through a `PackageInstaller` session, which the user confirms. The check can be turned off in Settings; it is the
 only network access the apps make (the Wear app has no `INTERNET` permission).
 
 ## Project structure

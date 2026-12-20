@@ -26,7 +26,8 @@ The request contains no personal data, no readings and no settings; like any web
 request, GitHub sees your IP address, under
 [GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
 If you choose to install an update, the APK is downloaded from GitHub. You can turn
-the check off in *Settings → Updates*. The Wear OS app makes no network requests.
+the check off in *Settings → Updates*. The Wear OS app makes no network requests: an
+update for it is downloaded by the phone and sent to the watch over Bluetooth.
 
 If you use the Wear OS app, your settings (units, thresholds, selected thermometer)
 are synchronised **between your own phone and watch** through the Google Play services
@@ -46,7 +47,7 @@ Google's privacy policy.
   location.
 - **Notifications** — to show monitoring status and temperature alerts.
 - **Internet (phone app)** — only for the update check and for downloading an update.
-- **Install apps (phone app)** — to hand a downloaded update to the Android installer.
+- **Install apps (phone and watch apps)** — to hand an update to the Android installer.
   Android asks you to allow this the first time, and you confirm each installation.
 
 ## Data retention and deletion

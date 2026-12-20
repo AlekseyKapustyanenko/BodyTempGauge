@@ -90,4 +90,16 @@
     <string name="notif_not_worn_text">Body temperature is no longer being measured — reattach the gauge</string>
     <string name="notif_battery_title">Thermometer battery low</string>
     <string name="notif_battery_text">Battery is at %1$d%% — recharge it soon</string>
+    <!-- Updates from the phone -->
+    <string name="update_channel">Updates</string>
+    <string name="update_received_title">Update ready</string>
+    <string name="update_received_text">Tap to install the new version</string>
+    <string name="update_installing">Installing the update…</string>
+    <string name="update_allow_install">Allow this app to install updates, then come back here</string>
+    <string name="update_allow_install_manually">Turn on "Install unknown apps" for BodyTempGage in the watch settings</string>
+    <string name="update_file_missing">The update file wasn\'t found. Send it from the phone again.</string>
+    <string name="update_installed">Updated</string>
+    <string name="update_install_conflict">This update is signed with a different key. Uninstall the app from the watch first.</string>
+    <string name="update_install_cancelled">Installation cancelled</string>
+    <string name="update_install_failed">Not installed: %1$s</string>
 </resources>

@@ -76,6 +76,7 @@ kotlin {
 dependencies {
     implementation(project(":core"))
     implementation(project(":common-android"))
+    implementation(libs.play.services.wearable)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

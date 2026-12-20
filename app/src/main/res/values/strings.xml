@@ -107,4 +107,12 @@
     <string name="update_open_page">Open page</string>
     <string name="update_close">Close</string>
     <string name="update_signature_mismatch">Version %1$s is signed with a different key than the installed app, so Android won\'t install it over this one. To switch, uninstall the app first (your settings and history will be lost), then install the new version from the releases page.</string>
+    <string name="watch_update_title">Update the watch app</string>
+    <string name="watch_update_text">Version %2$s is available for the watch "%1$s" (it has %3$s). The phone will download it and send it to the watch over Bluetooth; then confirm the installation on the watch.</string>
+    <string name="watch_update_send">Update watch</string>
+    <string name="watch_update_sending">Sending to "%1$s"…</string>
+    <string name="watch_update_sent_title">Sent to the watch</string>
+    <string name="watch_update_sent_text">Confirm the installation on "%1$s". The first time, the watch asks you to allow the app to install updates.</string>
+    <string name="watch_update_failed_text">Couldn\'t send the update to "%1$s". Check that the watch is connected and try again.</string>
+    <string name="watch_version">Watch "%1$s": version %2$s</string>
 </resources>

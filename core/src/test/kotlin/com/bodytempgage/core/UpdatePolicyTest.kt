@@ -46,4 +46,11 @@ class UpdatePolicyTest {
     fun `manual check ignores skip and snooze`() {
         assertTrue(UpdatePolicy.shouldOffer("v1.1.0", "1.0.0", "1.1.0", 9_999, 1_000, manual = true))
     }
+
+    @Test
+    fun `watch version codes follow the release workflow`() {
+        assertEquals(110_203L, AppVersion.parse("v1.2.3")!!.wearVersionCode())
+        assertEquals(AppVersion(listOf(1, 2, 3)), AppVersion.fromWearVersionCode(110_203L))
+        assertNull(AppVersion.fromWearVersionCode(10_203L))
+    }
 }

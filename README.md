@@ -61,6 +61,8 @@ pairing or an internet connection.
 - **"Temperature" tile** and **"Body temperature" complication** for any watch face.
 - **Settings sync with the phone**: alert thresholds, selected gauge, display mode,
   °C/°F. Change them on either device and the other follows.
+- **Updates from the phone:** when the phone finds a newer version for the watch, it
+  offers to send it over Bluetooth; you then confirm the installation on the watch.
 - To save the watch battery, background monitoring **turns itself off when the gauge
   sends no data** for a set time (5 minutes by default). You can change that time, or
   turn this off, in the watch settings ("Stop after no data").
@@ -109,6 +111,14 @@ Wear OS has no file manager, so you install the APK over ADB:
    ```
 
 Any Wear OS sideloading app on your phone will also work instead of a computer.
+
+**Updating the watch.** You only need ADB for the first installation. After that, when
+a new version comes out, the phone app offers to update the watch too (after it has
+offered its own update): tap **Update watch**. The phone downloads the watch APK, sends it
+to the watch over Bluetooth, and the watch asks you to confirm the installation. The
+first time, the watch also asks you to allow the app to install updates. *Settings →
+Updates* on the phone shows the version installed on each connected watch. This works
+for watches that already run a version newer than 1.0.0: from 1.0.0, update once more over ADB.
 
 ## How to use
 
