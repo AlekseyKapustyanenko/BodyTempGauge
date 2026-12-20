@@ -6,6 +6,11 @@ The section for a version is published in its GitHub release and shown in the ap
 it offers the update. Add the next version's section here (and in `CHANGELOG.ru.md`)
 before pushing its tag.
 
+## 1.1.1
+
+- Maintenance release to check updates: the app now updates itself from version 1.1.0,
+  and the watch app is updated from the phone. Nothing else changes.
+
 ## 1.1.0
 
 **Important:** releases are now signed with a permanent key. Version 1.0.0 was signed
