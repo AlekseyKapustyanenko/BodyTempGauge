@@ -1,132 +1,143 @@
 # BodyTempGage
 
-Android app for the **Xiaomi Miaomiaoce MMC-T201-2** (and MMC-T201-1) wearable body
-thermometer. It listens to the thermometer's Bluetooth LE advertisements — no pairing or
-connection needed — and shows:
+**English** · [Русский](README.ru.md)
 
-- **Gauge (skin sensor) temperature**, **body temperature**, or **both** — switchable on the main screen
-- **Battery level** of the gauge
-- **Background monitoring** with a configurable **fever alert** notification
-- UI in **English** and **Russian**, °C or °F
+A free, open-source app for the **Xiaomi Miaomiaoce MMC-T201-2 / MMC-T201-1** wearable
+body thermometer, for **Android phones** and **Wear OS watches**. Put the gauge on, open
+the app, and see body temperature right away. You don't need an account, a sign-in,
+pairing or an internet connection.
 
-## How it works
+<p align="center">
+  <img src="docs/screenshots/phone-main.png" width="240" alt="Main screen: body and gauge temperature with a history chart">
+  <img src="docs/screenshots/phone-main-dark.png" width="240" alt="Main screen in dark theme">
+  <img src="docs/screenshots/phone-settings.png" width="240" alt="Settings: alert thresholds">
+</p>
+<p align="center">
+  <img src="docs/screenshots/wear-main.png" width="200" alt="Watch: current temperature">
+  <img src="docs/screenshots/wear-settings.png" width="200" alt="Watch: settings">
+</p>
 
-The thermometer continuously broadcasts Xiaomi **MiBeacon** service data (UUID `0xFE95`).
-Each frame carries object `0x2000` with two raw thermistor readings (skin side and
-environment side) plus a battery byte. Body temperature is not transmitted by the device;
-it is estimated from both sensors (dual heat flux) with the empirical formula derived by
-the community in [ble_monitor issue #264](https://github.com/custom-components/ble_monitor/issues/264) —
-the same formula Home Assistant's ble_monitor uses:
+## Why use it instead of the official app
 
-```
-body = 3.71934e-11 * exp(0.69314 * temp1) - 1.02801e-8 * exp(0.53871 * temp2) + 36.413
-```
+- **No account or sign-in.** You don't have to register or sign in anywhere. Install
+  the app and it works.
+- **Works offline, and your data stays on your device.** The app doesn't even ask for
+  internet access, so your temperature readings can't leave the phone or watch.
+- **No pairing.** The app reads the thermometer's Bluetooth broadcasts, so the **phone
+  and the watch can read the same gauge at the same time**.
+- **A real Wear OS app.** It runs on the watch without the phone, and adds a tile and a
+  watch-face complication.
+- **More flexible alerts.** You can be alerted about both high and low temperature, each
+  with a warning and an alarm level. You are also told when the gauge has come off the
+  body or its battery is low.
+- **Free, no ads or tracking, open source.**
 
-The gauge never transmits a computed body temperature: the official app calculates it
-on the phone from this same sensor pair. Both apps read the gauge purely from its BLE
-advertisements — no pairing or GATT connection is required.
+## Features
 
-The parsers and decoders live in the pure-Kotlin `:core` module and are covered by unit
-tests with real captures (advertisement from issue #264).
+**Phone**
 
-## Project structure
+- **Body temperature** estimated from the gauge's two sensors, plus the raw **skin
+  (gauge) temperature**. Show one of them or both.
+- **12-hour history chart** with your alert thresholds drawn on it. The history is kept
+  when the app is restarted.
+- **Background monitoring** keeps measuring with the app closed and shows the current
+  temperature in a notification.
+- **Notifications:**
+  - high temperature (warning and alarm levels)
+  - low temperature (warning and alarm levels)
+  - gauge has come off the body
+  - gauge battery is low (below 15%)
+- **Gauge battery level**, signal strength, and when the last reading arrived.
+- °C or °F, English and Russian, light and dark theme.
 
-| Module            | Contents |
-|-------------------|----------|
-| `:core`           | Pure JVM Kotlin: MiBeacon parser, T201 decoder, threshold state machine, settings-sync snapshot/merge policy, models. No Android dependencies. |
-| `:common-android` | Shared Android library used by both apps: BLE scan (`BleEngine`), in-memory reading hub, DataStore settings, and phone↔watch settings sync over the Wearable Data Layer. |
-| `:app`            | Phone app: Jetpack Compose UI, BLE scanning, foreground monitoring service, fever alerts. |
-| `:wear`           | **Wear OS companion**: Compose-for-Wear UI, its own BLE advertisement scan and monitoring service, local alerts, and settings sync with the phone. |
+**Wear OS watch**
 
-### Wear OS companion
+- A **standalone app**: the watch reads the thermometer itself, so it keeps working
+  when the phone is away.
+- The same temperatures and alerts as on the phone.
+- **"Temperature" tile** and **"Body temperature" complication** for any watch face.
+- **Settings sync with the phone**: alert thresholds, selected gauge, display mode,
+  °C/°F. Change them on either device and the other follows.
+- To save the watch battery, background monitoring **turns itself off when the gauge
+  sends no data** for a set time (5 minutes by default). You can change that time, or
+  turn this off, in the watch settings ("Stop after no data").
 
-The watch app reads the thermometer **directly** over BLE advertisements (it does not proxy
-through the phone), shows the same temperatures, and raises the same fever / low-temperature
-alerts. Alarm thresholds, the selected gauge, display mode, °F and alerts-on/off are **synced
-both ways** with the phone over the Wearable Data Layer — change them on either device and the
-other follows (last-write-wins). To spare the watch battery, background monitoring
-**auto-disables** after a configurable number of minutes with no reading from the gauge
-(default 5 minutes, or *Off* to never auto-disable) — set it in the watch's Settings. The Wear app installs and runs standalone (declared
-`com.google.android.wearable.standalone`); it shares the phone's `applicationId`
-(`com.bodytempgage`) and signing key, which the Data Layer requires for pairing. Build it with
-`./gradlew :wear:assembleDebug` (APK at `wear/build/outputs/apk/debug/`).
+## Installation
 
-It also provides a **"Temperature" tile** (long-press the watch face → add tile) showing the
-current body temperature — coloured by the warning/alert bands — with the gauge temperature and
-battery below, and a **"Body temperature" watch-face complication** that can be assigned to any
-short- or long-text slot on the clock screen (long-press the watch face → customize →
-complications). Tapping either opens the app.
+Requirements: a phone with **Android 8.0+** with Bluetooth LE; for the watch, **Wear OS 3+**.
 
-## Building
+### Phone
 
-Requirements: JDK 17+, Android SDK (compileSdk 35). Open in Android Studio, or:
+1. Open the **[Releases](https://github.com/AlekseyKapustyanenko/BodyTempGauge/releases/latest)**
+   page and download `BodyTempGage-phone-<version>.apk` (under *Assets*).
+2. Open the downloaded file. If Android asks, allow your browser or file manager to
+   **install unknown apps**, then tap **Install**.
+3. Google Play Protect may warn about an app from an unknown developer. Tap
+   *More details → Install anyway*.
 
-```
-./gradlew :app:assembleDebug     # APK at app/build/outputs/apk/debug/
-./gradlew :core:test             # protocol unit tests, no Android SDK needed
-```
+To update, install the newer APK over the old one in the same way; your settings and
+history are kept. If Android says the package conflicts with an existing one, the old
+version was signed with a different key. Uninstall it first, then install the new one.
 
-In environments without the Android SDK / access to `dl.google.com`, set `SKIP_ANDROID=1`
-to work with `:core` alone (`SKIP_ANDROID=1 ./gradlew :core:test`).
+### Watch (Wear OS)
 
-### Release / Play Store builds
+Wear OS has no file manager, so you install the APK over ADB:
 
-```
-scripts/build-release.sh          # release APKs (adb-installable)
-scripts/build-release.sh bundle   # .aab bundles for Play Console upload
-```
+1. Download `BodyTempGage-wear-<version>.apk` from the same release to your computer,
+   and install [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)
+   (`adb`).
+2. On the watch, go to *Settings → System → About → Versions* and tap **Build number**
+   7 times. This turns on *Developer options*.
+3. In *Settings → Developer options*, turn on **ADB debugging** and **Wireless debugging**.
+   The watch and the computer must be on the same Wi-Fi network.
+4. In *Wireless debugging*, tap **Pair new device**, then run on the computer:
+   ```
+   adb pair <IP>:<pairing-port>       # enter the code shown on the watch
+   adb connect <IP>:<port>            # the address shown on the Wireless debugging screen
+   adb install BodyTempGage-wear-<version>.apk
+   ```
 
-Release builds are minified (R8). With a `keystore.properties` in the repo root (copy
-`keystore.properties.example` and point it at your upload keystore) they are signed with
-the real upload key; without it they fall back to the debug key, which is fine for
-sideloading but not for Play. Both apps must share one key — the Wearable Data Layer
-only pairs identically-signed packages. The wear module uses version codes 100000+ so
-both bundles can live in one Play listing.
+Any Wear OS sideloading app on your phone will also work instead of a computer.
 
-### GitHub Releases (CI)
+## How to use
 
-Pushing a version tag builds both release APKs with GitHub Actions
-([`.github/workflows/release.yml`](.github/workflows/release.yml)) and publishes them,
-with `SHA256SUMS`, as a GitHub Release:
+1. Insert the battery into the thermometer and put it in your armpit.
+2. Open the app and accept the terms, then allow **Bluetooth** access (on Android 13+,
+   also allow **notifications** so you get alerts).
+3. Pick your thermometer from the list of nearby gauges. They show up within a few seconds.
+4. The main screen shows the temperature. After you put the gauge on, the readings take
+   about **5 minutes** to settle while it warms up to your body.
+5. Turn on **Background monitoring** to keep measuring and get alerts with the app closed.
+   Set the alert thresholds in **Settings** (⚙).
 
-```
-git tag v1.2.3 && git push origin v1.2.3
-```
+## Troubleshooting
 
-The `:core` tests run first; a failure stops the release. The tag sets the version:
-`vX.Y.Z` (X ≤ 9, Y and Z ≤ 99) gives versionName `X.Y.Z` and versionCode
-`X*10000 + Y*100 + Z` (watch: `100000 +` that); a suffix such as `v1.3.0-beta1` makes a
-pre-release with the same versionCode. Locally the same is
-`-PappVersionName=1.2.3 -PappVersionCode=10203`; without them builds are `1.0` / 1.
+- **No thermometer in the list:** check that the battery is in and Bluetooth is on, and
+  bring the phone closer. The gauge only broadcasts; it never shows up in the system
+  Bluetooth settings, and that is normal.
+- **Background monitoring stops by itself on the watch:** the watch turns monitoring off
+  after a set time with no data from the gauge (see *Features*). Increase this time, or
+  choose *Off*, in the watch settings. Check that the watch is within Bluetooth range of
+  the gauge.
+- **Monitoring stops on the phone:** some phones (Xiaomi, Huawei, Samsung and others)
+  close background apps to save battery. In the system settings, allow the app to run
+  in the background, or set its battery mode to *Unrestricted*.
 
-To sign releases with the upload key, add these repository secrets
-(*Settings → Secrets and variables → Actions*):
+## Privacy
 
-| Secret              | Value                                              |
-|---------------------|----------------------------------------------------|
-| `KEYSTORE_BASE64`   | the keystore file, `base64 -w0 upload-keystore.jks` |
-| `KEYSTORE_PASSWORD` | `storePassword`                                    |
-| `KEY_ALIAS`         | `keyAlias`                                         |
-| `KEY_PASSWORD`      | `keyPassword`                                      |
-
-Without them the workflow still publishes, but signed with a debug key generated on the
-runner: such a release cannot be installed over a previous one (or over a build signed
-with any other key) without uninstalling first.
-
-The privacy policy served to users lives in [`docs/privacy-policy.md`](docs/privacy-policy.md)
-([русская версия](docs/privacy-policy.ru.md)) — publish `docs/` with GitHub Pages so the
-in-app link and the Play listing can point at it.
-
-## Usage
-
-1. Grant the Bluetooth permission on first launch.
-2. Pick your thermometer from the list (it must be broadcasting — insert the battery).
-3. Main screen: switch between *Gauge / Body / Both*, watch battery and signal.
-4. Toggle *Background monitoring* to keep measuring with the app closed; configure the
-   fever alert threshold in Settings.
+The app has no internet access and collects nothing. Temperature readings stay on the
+device that took them. Only settings are synced between your own phone and watch,
+through Google Play services. The full text is in the
+[privacy policy](docs/privacy-policy.md).
 
 ## Disclaimer
 
-This is not a medical device application. The body temperature estimate comes from a
-community-derived formula and may differ from the official app. Do not use it for
-medical decisions.
+BodyTempGage is **not a medical device**. The body temperature is an estimate calculated
+from the gauge's sensors and may differ from a clinical thermometer. Do not base medical
+decisions on it, and see a doctor if in doubt. BodyTempGage is not affiliated with Xiaomi
+or Miaomiaoce.
+
+## For developers
+
+Building, the project structure, how it works inside, and the release process are
+described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
