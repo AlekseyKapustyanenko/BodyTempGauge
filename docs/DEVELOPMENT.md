@@ -118,13 +118,18 @@ both bundles can live in one Play listing.
 
 ### GitHub Releases (CI)
 
-Pushing a version tag builds both release APKs with GitHub Actions
-([`.github/workflows/release.yml`](../.github/workflows/release.yml)) and publishes them,
-with `SHA256SUMS`, as a GitHub Release:
+The release workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml))
+builds both release APKs and publishes them, with `SHA256SUMS`, as a GitHub Release.
+Start it either way:
 
-```
-git tag v1.2.3 && git push origin v1.2.3
-```
+- **From the web:** *Actions → Release → Run workflow*, enter the version (`1.2.3`).
+  If tag `v1.2.3` exists it is built; otherwise the workflow creates it on the branch
+  chosen there (normally `main`). Running it again for the same version rebuilds the
+  release and replaces its files and notes.
+- **With git:** `git tag v1.2.3 && git push origin v1.2.3`.
+
+Don't create the release by hand on the Releases page: the workflow creates it (if one
+exists, it uploads the files into it and replaces its notes).
 
 **Changelog first.** Before tagging, add a `## 1.2.3` section to both
 [`CHANGELOG.md`](../CHANGELOG.md) and [`CHANGELOG.ru.md`](../CHANGELOG.ru.md). The
@@ -141,8 +146,9 @@ The `:core` tests run first; a failure stops the release. The tag sets the versi
 pre-release with the same versionCode. Locally the same is
 `-PappVersionName=1.2.3 -PappVersionCode=10203`; without them builds are `1.0` / 1.
 
-To sign releases with the upload key, add these repository secrets
-(*Settings → Secrets and variables → Actions*):
+Releases are signed with the key in these repository **secrets** (*Settings → Secrets
+and variables → Actions → Secrets*; repository *variables* are not read, and would
+expose the key):
 
 | Secret              | Value                                              |
 |---------------------|----------------------------------------------------|
@@ -151,9 +157,10 @@ To sign releases with the upload key, add these repository secrets
 | `KEY_ALIAS`         | `keyAlias`                                         |
 | `KEY_PASSWORD`      | `keyPassword`                                      |
 
-Without them the workflow still publishes, but signed with a debug key generated on the
-runner: such a release cannot be installed over a previous one (or over a build signed
-with any other key) without uninstalling first.
+They are required: without them the workflow fails before building. Every release must
+be signed with the same key, or it can't be installed over the previous one and the
+in-app updates (phone and watch) stop working. Keep a backup of the keystore and its
+password.
 
 The privacy policy served to users lives in [`docs/privacy-policy.md`](privacy-policy.md)
 ([русская версия](privacy-policy.ru.md)) — publish `docs/` with GitHub Pages so the
