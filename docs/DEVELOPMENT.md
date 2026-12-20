@@ -37,6 +37,26 @@ exceed that budget (`ScanStartLimiter` in `:core`). A watchdog restarts a scan t
 delivered nothing for 90 s, failed scans are retried, and the scan resumes by itself
 when Bluetooth is turned back on.
 
+### Update check (phone app)
+
+`app/update/` checks `releases/latest` of this repository on the GitHub API when the app
+comes to the foreground (at most hourly, `UpdatePolicy` in `:core`), and offers a newer
+version in a dialog: *Install*, *Later* (24 h) or *Skip this version*. *Install*
+downloads the `BodyTempGage-phone-*.apk` asset into the cache, verifies it against the
+release's `SHA256SUMS` and its signing certificate against the installed app's, then
+opens the system installer through a `FileProvider`. This relies on the asset names
+written by the release workflow, and on every release being signed with the same key:
+set the signing secrets below, or each release gets a new throwaway key and cannot be
+installed over the previous one.
+
+The watch is updated from the phone, the same way as in To GIS with love: the watch app
+advertises its versionCode as a Data Layer capability (`WearUpdateContract`), the phone
+(`WatchUpdater`) offers the release's `BodyTempGage-wear-*.apk` to a watch with an older
+version, downloads and verifies it, and streams it over a `ChannelClient` channel
+(`/update/wear-apk`). On the watch, `WearUpdateReceiver` stores it and `InstallActivity`
+installs it through a `PackageInstaller` session, which the user confirms. The check can be turned off in Settings; it is the
+only network access the apps make (the Wear app has no `INTERNET` permission).
+
 ## Project structure
 
 | Module            | Contents |
@@ -105,6 +125,15 @@ with `SHA256SUMS`, as a GitHub Release:
 ```
 git tag v1.2.3 && git push origin v1.2.3
 ```
+
+**Changelog first.** Before tagging, add a `## 1.2.3` section to both
+[`CHANGELOG.md`](../CHANGELOG.md) and [`CHANGELOG.ru.md`](../CHANGELOG.ru.md). The
+workflow builds the release notes from them with `scripts/release-notes.sh` (run it
+locally to preview) and fails before building if either section is missing; a
+pre-release tag such as `v1.3.0-beta1` may use the `## 1.3.0` section. The notes carry
+both languages between `<!-- notes:en/ru/end -->` markers; the phone app shows the
+user's language (`ReleaseNotes` in `:core`), for every version newer than the installed
+one, when it offers the update.
 
 The `:core` tests run first; a failure stops the release. The tag sets the version:
 `vX.Y.Z` (X ≤ 9, Y and Z ≤ 99) gives versionName `X.Y.Z` and versionCode

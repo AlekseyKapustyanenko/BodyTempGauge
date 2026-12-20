@@ -1,6 +1,6 @@
 # BodyTempGage
 
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [What's new](CHANGELOG.md)
 
 A free, open-source app for the **Xiaomi Miaomiaoce MMC-T201-2 / MMC-T201-1** wearable
 body thermometer, for **Android phones** and **Wear OS watches**. Put the gauge on, open
@@ -21,8 +21,9 @@ pairing or an internet connection.
 
 - **No account or sign-in.** You don't have to register or sign in anywhere. Install
   the app and it works.
-- **Works offline, and your data stays on your device.** The app doesn't even ask for
-  internet access, so your temperature readings can't leave the phone or watch.
+- **Works offline, and your data stays on your device.** Your temperature readings never
+  leave the phone or watch. The phone app goes online for one thing only: checking
+  GitHub for a new version, which you can turn off. The watch app never goes online.
 - **No pairing.** The app reads the thermometer's Bluetooth broadcasts, so the **phone
   and the watch can read the same gauge at the same time**.
 - **A real Wear OS app.** It runs on the watch without the phone, and adds a tile and a
@@ -48,6 +49,8 @@ pairing or an internet connection.
   - gauge has come off the body
   - gauge battery is low (below 15%)
 - **Gauge battery level**, signal strength, and when the last reading arrived.
+- **Updates from GitHub:** when a new version is released, the app offers it when you open
+  it. You can install it right away, postpone it for a day, or skip that version.
 - °C or °F, English and Russian, light and dark theme.
 
 **Wear OS watch**
@@ -58,6 +61,8 @@ pairing or an internet connection.
 - **"Temperature" tile** and **"Body temperature" complication** for any watch face.
 - **Settings sync with the phone**: alert thresholds, selected gauge, display mode,
   °C/°F. Change them on either device and the other follows.
+- **Updates from the phone:** when the phone finds a newer version for the watch, it
+  offers to send it over Bluetooth; you then confirm the installation on the watch.
 - To save the watch battery, background monitoring **turns itself off when the gauge
   sends no data** for a set time (5 minutes by default). You can change that time, or
   turn this off, in the watch settings ("Stop after no data").
@@ -75,9 +80,17 @@ Requirements: a phone with **Android 8.0+** with Bluetooth LE; for the watch, **
 3. Google Play Protect may warn about an app from an unknown developer. Tap
    *More details → Install anyway*.
 
-To update, install the newer APK over the old one in the same way; your settings and
-history are kept. If Android says the package conflicts with an existing one, the old
-version was signed with a different key. Uninstall it first, then install the new one.
+**Updates.** When a new version comes out, the app offers it the next time you open it:
+tap **Install**, and the app downloads the APK, checks it and opens the Android
+installer. The first time, Android asks you to allow the app to install apps. You can
+also tap **Later** (the offer comes back in a day) or **Skip this version**. To check by
+hand, or to turn the check off, open *Settings → Updates*. You can also install a newer
+APK over the old one yourself, as above; your settings and history are kept.
+
+If Android says the package conflicts with an existing one, the new version is signed
+with a different key than yours. Uninstall the app first (settings and history are
+lost), then install the new version. Versions up to 1.0.0 were signed with a temporary
+key, so moving from them needs this once.
 
 ### Watch (Wear OS)
 
@@ -98,6 +111,14 @@ Wear OS has no file manager, so you install the APK over ADB:
    ```
 
 Any Wear OS sideloading app on your phone will also work instead of a computer.
+
+**Updating the watch.** You only need ADB for the first installation. After that, when
+a new version comes out, the phone app offers to update the watch too (after it has
+offered its own update): tap **Update watch**. The phone downloads the watch APK, sends it
+to the watch over Bluetooth, and the watch asks you to confirm the installation. The
+first time, the watch also asks you to allow the app to install updates. *Settings →
+Updates* on the phone shows the version installed on each connected watch. This works
+for watches that already run a version newer than 1.0.0: from 1.0.0, update once more over ADB.
 
 ## How to use
 
@@ -125,8 +146,9 @@ Any Wear OS sideloading app on your phone will also work instead of a computer.
 
 ## Privacy
 
-The app has no internet access and collects nothing. Temperature readings stay on the
-device that took them. Only settings are synced between your own phone and watch,
+The app collects nothing. Temperature readings stay on the device that took them. The
+phone app only goes online to check GitHub for updates (you can turn this off), and
+the request carries no data about you. Only settings are synced between your own phone and watch,
 through Google Play services. The full text is in the
 [privacy policy](docs/privacy-policy.md).
 

@@ -85,4 +85,36 @@
     <!-- Chart -->
     <string name="chart_title">History</string>
     <string name="chart_empty">Collecting data — the chart appears after a few readings.</string>
+    <!-- Updates -->
+    <string name="updates_title">Updates</string>
+    <string name="updates_check_auto">Check for updates</string>
+    <string name="updates_check_auto_desc">When the app opens, look for a new version on GitHub. This is the only thing the app uses the internet for.</string>
+    <string name="updates_installed_version">Installed version: %1$s</string>
+    <string name="updates_check_now">Check now</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_up_to_date">You have the latest version.</string>
+    <string name="updates_check_failed">Couldn\'t check for updates. Check your internet connection.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_text">Version %1$s is available (you have %2$s).</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_downloading">Downloading version %1$s…</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_failed_title">Update failed</string>
+    <string name="update_failed_text">Couldn\'t download the update. Try again later, or download it from the releases page.</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_open_page">Open page</string>
+    <string name="update_close">Close</string>
+    <string name="update_signature_mismatch">Version %1$s is signed with a different key than the installed app, so Android won\'t install it over this one. To switch, uninstall the app first (your settings and history will be lost), then install the new version from the releases page.</string>
+    <string name="watch_update_title">Update the watch app</string>
+    <string name="watch_update_text">Version %2$s is available for the watch "%1$s" (it has %3$s). The phone will download it and send it to the watch over Bluetooth; then confirm the installation on the watch.</string>
+    <string name="watch_update_send">Update watch</string>
+    <string name="watch_update_sending">Sending to "%1$s"…</string>
+    <string name="watch_update_sent_title">Sent to the watch</string>
+    <string name="watch_update_sent_text">Confirm the installation on "%1$s". The first time, the watch asks you to allow the app to install updates.</string>
+    <string name="watch_update_failed_text">Couldn\'t send the update to "%1$s". Check that the watch is connected and try again.</string>
+    <string name="watch_version">Watch "%1$s": version %2$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_version_heading">Version %1$s</string>
 </resources>

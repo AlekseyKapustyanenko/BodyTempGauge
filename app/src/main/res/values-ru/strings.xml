@@ -85,4 +85,36 @@
     <!-- Chart -->
     <string name="chart_title">История</string>
     <string name="chart_empty">Сбор данных — график появится после нескольких измерений.</string>
+    <!-- Обновления -->
+    <string name="updates_title">Обновления</string>
+    <string name="updates_check_auto">Проверять обновления</string>
+    <string name="updates_check_auto_desc">При открытии приложения искать новую версию на GitHub. Больше приложение интернет ни для чего не использует.</string>
+    <string name="updates_installed_version">Установленная версия: %1$s</string>
+    <string name="updates_check_now">Проверить сейчас</string>
+    <string name="updates_checking">Проверка…</string>
+    <string name="updates_up_to_date">У вас последняя версия.</string>
+    <string name="updates_check_failed">Не удалось проверить обновления. Проверьте подключение к интернету.</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_available_text">Доступна версия %1$s (у вас %2$s).</string>
+    <string name="update_install">Установить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_skip">Пропустить версию</string>
+    <string name="update_downloading">Загрузка версии %1$s…</string>
+    <string name="update_cancel">Отмена</string>
+    <string name="update_failed_title">Не удалось обновить</string>
+    <string name="update_failed_text">Не удалось скачать обновление. Попробуйте позже или скачайте его со страницы релизов.</string>
+    <string name="update_retry">Повторить</string>
+    <string name="update_open_page">Открыть страницу</string>
+    <string name="update_close">Закрыть</string>
+    <string name="update_signature_mismatch">Версия %1$s подписана другим ключом, чем установленное приложение, поэтому Android не установит её поверх. Чтобы перейти на неё, сначала удалите приложение (настройки и история будут потеряны), затем установите новую версию со страницы релизов.</string>
+    <string name="watch_update_title">Обновить приложение на часах</string>
+    <string name="watch_update_text">Для часов «%1$s» доступна версия %2$s (на них %3$s). Телефон скачает её и отправит на часы по Bluetooth, после чего подтвердите установку на часах.</string>
+    <string name="watch_update_send">Обновить часы</string>
+    <string name="watch_update_sending">Отправка на «%1$s»…</string>
+    <string name="watch_update_sent_title">Отправлено на часы</string>
+    <string name="watch_update_sent_text">Подтвердите установку на «%1$s». В первый раз часы попросят разрешить приложению устанавливать обновления.</string>
+    <string name="watch_update_failed_text">Не удалось отправить обновление на «%1$s». Проверьте, что часы подключены, и попробуйте ещё раз.</string>
+    <string name="watch_version">Часы «%1$s»: версия %2$s</string>
+    <string name="update_whats_new">Что нового</string>
+    <string name="update_version_heading">Версия %1$s</string>
 </resources>

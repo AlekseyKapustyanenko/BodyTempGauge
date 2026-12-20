@@ -1,5 +1,10 @@
 package com.bodytempgage.app.ui
 
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bodytempgage.app.update.UpdateManager
+import com.bodytempgage.app.update.UpdateState
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -180,6 +185,8 @@ fun SettingsScreen(
                 }
             }
 
+            UpdatesCard(container.updates)
+
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -272,5 +279,68 @@ private fun SettingSwitchRow(
             }
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun UpdatesCard(updates: UpdateManager) {
+    val scope = rememberCoroutineScope()
+    val checkEnabled by updates.checkEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val state by updates.state.collectAsStateWithLifecycle()
+    val watches by updates.watch.watches.collectAsStateWithLifecycle()
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.updates_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            SettingSwitchRow(
+                title = stringResource(R.string.updates_check_auto),
+                subtitle = stringResource(R.string.updates_check_auto_desc),
+                checked = checkEnabled,
+                onCheckedChange = { scope.launch { updates.setCheckEnabled(it) } },
+            )
+            Text(
+                text = stringResource(R.string.updates_installed_version, updates.installedVersion),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            for (w in watches) {
+                Text(
+                    text = stringResource(R.string.watch_version, w.name, w.version),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            val status = when (val st = state) {
+                UpdateState.Checking -> stringResource(R.string.updates_checking)
+                UpdateState.UpToDate -> stringResource(R.string.updates_up_to_date)
+                is UpdateState.Failed -> if (st.release == null) stringResource(R.string.updates_check_failed) else null
+                else -> null
+            }
+            if (status != null) {
+                Text(text = status, style = MaterialTheme.typography.bodyMedium)
+            }
+            OutlinedButton(
+                onClick = { updates.checkNow() },
+                enabled = state != UpdateState.Checking && state !is UpdateState.Downloading,
+            ) {
+                Text(stringResource(R.string.updates_check_now))
+            }
+        }
+    }
+
+    // A manual-check result belongs to this screen: clear it when leaving Settings.
+    DisposableEffect(updates) {
+        onDispose {
+            val st = updates.state.value
+            if (st == UpdateState.UpToDate || (st is UpdateState.Failed && st.release == null)) {
+                updates.dismiss()
+            }
+        }
     }
 }

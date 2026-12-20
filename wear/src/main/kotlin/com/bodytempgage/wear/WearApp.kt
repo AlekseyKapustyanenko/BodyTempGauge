@@ -10,6 +10,7 @@ import com.bodytempgage.common.data.SettingsRepository
 import com.bodytempgage.common.sync.SettingsSync
 import com.bodytempgage.common.sync.SettingsSyncProvider
 import com.bodytempgage.wear.service.Notifications
+import com.bodytempgage.wear.update.WearUpdateReceiver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -53,6 +54,8 @@ class WearApp : Application(), SettingsSyncProvider {
         super.onCreate()
         container = WearContainer(this)
         Notifications.createChannels(this)
+        // Let the phone see which version is installed, so it can offer updates.
+        WearUpdateReceiver.advertiseVersion(this)
     }
 
     companion object {

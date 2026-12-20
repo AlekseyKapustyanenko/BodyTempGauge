@@ -66,7 +66,12 @@ fun AppRoot(container: AppContainer) {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_START -> container.bleEngine.start(BleEngine.Client.UI)
+                Lifecycle.Event.ON_START -> {
+                    container.bleEngine.start(BleEngine.Client.UI)
+                    // Look for a new release each time the app comes to the foreground
+                    // (rate-limited and silent unless there is something to offer).
+                    container.updates.checkOnOpen()
+                }
                 Lifecycle.Event.ON_STOP -> container.bleEngine.stop(BleEngine.Client.UI)
                 else -> Unit
             }
@@ -79,6 +84,8 @@ fun AppRoot(container: AppContainer) {
         PermissionScreen(onRequest = { permissionLauncher.launch(BleEngine.scanPermissions()) })
         return
     }
+
+    UpdateDialog(container.updates)
 
     var screen by rememberSaveable { mutableStateOf(Screen.Main) }
     val effectiveScreen = if (settings.selectedMac == null && screen == Screen.Main) {

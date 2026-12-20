@@ -90,4 +90,16 @@
     <string name="notif_not_worn_text">Температура тела больше не измеряется — верните датчик на кожу</string>
     <string name="notif_battery_title">Батарея термометра разряжается</string>
     <string name="notif_battery_text">Заряд %1$d%% — скоро потребуется подзарядка</string>
+    <!-- Обновления с телефона -->
+    <string name="update_channel">Обновления</string>
+    <string name="update_received_title">Обновление готово</string>
+    <string name="update_received_text">Нажмите, чтобы установить новую версию</string>
+    <string name="update_installing">Устанавливаю обновление…</string>
+    <string name="update_allow_install">Разрешите приложению устанавливать обновления и вернитесь сюда</string>
+    <string name="update_allow_install_manually">Включите «Установка неизвестных приложений» для BodyTempGage в настройках часов</string>
+    <string name="update_file_missing">Файл обновления не найден. Отправьте его с телефона ещё раз.</string>
+    <string name="update_installed">Обновлено</string>
+    <string name="update_install_conflict">Обновление подписано другим ключом. Сначала удалите приложение с часов.</string>
+    <string name="update_install_cancelled">Установка отменена</string>
+    <string name="update_install_failed">Не установлено: %1$s</string>
 </resources>

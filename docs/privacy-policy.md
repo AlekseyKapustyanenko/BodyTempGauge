@@ -1,6 +1,6 @@
 # BodyTempGage — Privacy Policy
 
-*Effective date: July 20, 2026 · [Русская версия](privacy-policy.ru.html)*
+*Effective date: December 20, 2026 · [Русская версия](privacy-policy.ru.html)*
 
 BodyTempGage (the phone and Wear OS apps, together "the App") reads temperature
 broadcasts from Xiaomi Miaomiaoce MMC-T201 Bluetooth LE thermometers and shows them on
@@ -20,6 +20,15 @@ your device.
 The App has no server, no analytics, no advertising, and no third-party SDKs that
 collect data. It never sends your data over the Internet.
 
+**Update check (phone app).** When the phone app opens, it asks GitHub
+(`api.github.com`) whether a newer version has been published, at most once an hour.
+The request contains no personal data, no readings and no settings; like any web
+request, GitHub sees your IP address, under
+[GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+If you choose to install an update, the APK is downloaded from GitHub. You can turn
+the check off in *Settings → Updates*. The Wear OS app makes no network requests: an
+update for it is downloaded by the phone and sent to the watch over Bluetooth.
+
 If you use the Wear OS app, your settings (units, thresholds, selected thermometer)
 are synchronised **between your own phone and watch** through the Google Play services
 Wearable Data Layer. This sync happens within your paired devices.
@@ -37,6 +46,9 @@ Google's privacy policy.
   Bluetooth LE scan on those versions. The App does not read, store, or transmit your
   location.
 - **Notifications** — to show monitoring status and temperature alerts.
+- **Internet (phone app)** — only for the update check and for downloading an update.
+- **Install apps (phone and watch apps)** — to hand an update to the Android installer.
+  Android asks you to allow this the first time, and you confirm each installation.
 
 ## Data retention and deletion
 
