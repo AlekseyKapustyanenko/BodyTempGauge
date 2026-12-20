@@ -5,7 +5,9 @@ local.properties
 # Release signing secrets — never commit the keystore or its passwords.
 keystore.properties
 *.jks
+*.p12
 *.keystore
+keystore.b64
 .idea/
 *.iml
 .DS_Store
