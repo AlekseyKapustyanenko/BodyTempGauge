@@ -8,6 +8,7 @@ import com.bodytempgage.common.data.ReadingRepository
 import com.bodytempgage.common.data.SettingsRepository
 import com.bodytempgage.common.sync.SettingsSync
 import com.bodytempgage.app.service.Notifications
+import com.bodytempgage.app.update.UpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,9 @@ class AppContainer(context: Context) {
     val settings = SettingsRepository(context)
     val readings = ReadingRepository(HistoryStore(context), scope)
     val bleEngine = BleEngine(context, readings)
+
+    /** Checks GitHub Releases for a newer version of the phone app. */
+    val updates = UpdateManager(context, scope)
 
     /** Mirrors settings changes to/from the paired Wear OS watch over the Data Layer. */
     val settingsSync = SettingsSync(context, settings)

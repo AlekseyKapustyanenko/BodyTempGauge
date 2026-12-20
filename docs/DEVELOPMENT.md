@@ -37,6 +37,19 @@ exceed that budget (`ScanStartLimiter` in `:core`). A watchdog restarts a scan t
 delivered nothing for 90 s, failed scans are retried, and the scan resumes by itself
 when Bluetooth is turned back on.
 
+### Update check (phone app)
+
+`app/update/` checks `releases/latest` of this repository on the GitHub API when the app
+comes to the foreground (at most hourly, `UpdatePolicy` in `:core`), and offers a newer
+version in a dialog: *Install*, *Later* (24 h) or *Skip this version*. *Install*
+downloads the `BodyTempGage-phone-*.apk` asset into the cache, verifies it against the
+release's `SHA256SUMS` and its signing certificate against the installed app's, then
+opens the system installer through a `FileProvider`. This relies on the asset names
+written by the release workflow, and on every release being signed with the same key:
+set the signing secrets below, or each release gets a new throwaway key and cannot be
+installed over the previous one. The check can be turned off in Settings; it is the
+only network access the apps make (the Wear app has no `INTERNET` permission).
+
 ## Project structure
 
 | Module            | Contents |
