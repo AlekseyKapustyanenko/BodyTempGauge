@@ -126,6 +126,15 @@ with `SHA256SUMS`, as a GitHub Release:
 git tag v1.2.3 && git push origin v1.2.3
 ```
 
+**Changelog first.** Before tagging, add a `## 1.2.3` section to both
+[`CHANGELOG.md`](../CHANGELOG.md) and [`CHANGELOG.ru.md`](../CHANGELOG.ru.md). The
+workflow builds the release notes from them with `scripts/release-notes.sh` (run it
+locally to preview) and fails before building if either section is missing; a
+pre-release tag such as `v1.3.0-beta1` may use the `## 1.3.0` section. The notes carry
+both languages between `<!-- notes:en/ru/end -->` markers; the phone app shows the
+user's language (`ReleaseNotes` in `:core`), for every version newer than the installed
+one, when it offers the update.
+
 The `:core` tests run first; a failure stops the release. The tag sets the version:
 `vX.Y.Z` (X ≤ 9, Y and Z ≤ 99) gives versionName `X.Y.Z` and versionCode
 `X*10000 + Y*100 + Z` (watch: `100000 +` that); a suffix such as `v1.3.0-beta1` makes a

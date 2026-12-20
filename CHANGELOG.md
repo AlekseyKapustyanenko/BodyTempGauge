@@ -1,0 +1,39 @@
+# Changelog
+
+What's new in each version of BodyTempGage. [Русская версия](CHANGELOG.ru.md)
+
+The section for a version is published in its GitHub release and shown in the app when
+it offers the update. Add the next version's section here (and in `CHANGELOG.ru.md`)
+before pushing its tag.
+
+## 1.1.0
+
+**Important:** releases are now signed with a permanent key. Version 1.0.0 was signed
+with a temporary one, so this version can't be installed over it: uninstall 1.0.0 first
+(on the phone and on the watch; settings and history are lost), then install 1.1.0.
+Later updates install over the previous version as usual.
+
+- **Updates from GitHub.** When a new version comes out, the phone app offers it when you
+  open the app, with the list of changes. You can install it right away, postpone it for
+  a day, or skip that version. *Settings → Updates* lets you check by hand or turn
+  the check off.
+- **Watch updates from the phone.** The phone offers to update the watch app too, and
+  sends the new version over Bluetooth. You confirm the installation on the watch.
+- **Fixed:** background monitoring could stop receiving data while the gauge was still
+  on the body. On the watch it then turned itself off after the "Stop after no data"
+  time. Monitoring now also resumes by itself when Bluetooth is turned back on.
+- The phone app now has internet access, used only for the update check. You can turn
+  the check off.
+
+## 1.0.0
+
+First release.
+
+- Body temperature estimated from the gauge's two sensors, and the skin (gauge)
+  temperature.
+- 12-hour history chart with the alert thresholds.
+- Background monitoring with high and low temperature alerts, and notifications when
+  the gauge comes off the body or its battery is low.
+- Wear OS app that works without the phone, with a tile and a watch-face complication,
+  and settings synced with the phone.
+- °C / °F, English and Russian.

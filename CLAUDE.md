@@ -14,8 +14,10 @@ unit-tested), Android glue in `:common-android`.
 - `release` build types are debug-signed (so `adb install` works) with minify off; the
   `:wear` APK is ARM-only.
 - CI: pushing a `v*` tag runs `.github/workflows/release.yml` (tests, release APKs,
-  GitHub Release; version from the tag — see README). Never push a tag unasked: it
-  publishes a release.
+  GitHub Release; version from the tag — see docs/DEVELOPMENT.md). The release notes come
+  from the version's section in `CHANGELOG.md` and `CHANGELOG.ru.md` (the workflow fails
+  without them): when a change affects users, add it under the next version in both.
+  Never push a tag unasked: it publishes a release.
 
 ## Deliver release builds after code changes
 

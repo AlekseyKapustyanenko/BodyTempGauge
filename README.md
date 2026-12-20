@@ -1,6 +1,6 @@
 # BodyTempGage
 
-**English** · [Русский](README.ru.md)
+**English** · [Русский](README.ru.md) · [What's new](CHANGELOG.md)
 
 A free, open-source app for the **Xiaomi Miaomiaoce MMC-T201-2 / MMC-T201-1** wearable
 body thermometer, for **Android phones** and **Wear OS watches**. Put the gauge on, open

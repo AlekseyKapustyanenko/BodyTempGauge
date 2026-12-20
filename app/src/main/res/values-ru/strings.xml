@@ -115,4 +115,6 @@
     <string name="watch_update_sent_text">Подтвердите установку на «%1$s». В первый раз часы попросят разрешить приложению устанавливать обновления.</string>
     <string name="watch_update_failed_text">Не удалось отправить обновление на «%1$s». Проверьте, что часы подключены, и попробуйте ещё раз.</string>
     <string name="watch_version">Часы «%1$s»: версия %2$s</string>
+    <string name="update_whats_new">Что нового</string>
+    <string name="update_version_heading">Версия %1$s</string>
 </resources>

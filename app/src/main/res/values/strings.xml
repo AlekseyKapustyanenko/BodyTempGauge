@@ -115,4 +115,6 @@
     <string name="watch_update_sent_text">Confirm the installation on "%1$s". The first time, the watch asks you to allow the app to install updates.</string>
     <string name="watch_update_failed_text">Couldn\'t send the update to "%1$s". Check that the watch is connected and try again.</string>
     <string name="watch_version">Watch "%1$s": version %2$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_version_heading">Version %1$s</string>
 </resources>

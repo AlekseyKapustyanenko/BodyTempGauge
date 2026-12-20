@@ -27,9 +27,6 @@ import com.bodytempgage.app.update.UpdateState
 import com.bodytempgage.app.update.WatchUpdateState
 import com.bodytempgage.app.update.WatchUpdater
 
-/** Release notes longer than this are cut; the full text is on the release page. */
-private const val MAX_NOTES_CHARS = 2_000
-
 /**
  * The "new version available" dialog and its download / failure follow-ups. Results of a
  * manual check that found nothing (or failed) are shown in Settings instead.
@@ -46,19 +43,7 @@ fun UpdateDialog(updates: UpdateManager) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.update_available_text, s.release.version, updates.installedVersion))
-                    val notes = s.release.notes.trim().let {
-                        if (it.length > MAX_NOTES_CHARS) it.take(MAX_NOTES_CHARS) + "…" else it
-                    }
-                    if (notes.isNotEmpty()) {
-                        Text(
-                            text = notes,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .heightIn(max = 240.dp)
-                                .verticalScroll(rememberScrollState()),
-                        )
-                    }
+                    ReleaseNotesView(s.release.changesSince(updates.installedVersion))
                 }
             },
             confirmButton = {
@@ -168,7 +153,10 @@ private fun WatchUpdateDialog(watch: WatchUpdater) {
             onDismissRequest = { watch.later() },
             title = { Text(stringResource(R.string.watch_update_title)) },
             text = {
-                Text(stringResource(R.string.watch_update_text, s.watch.name, s.release.version, s.watch.version))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.watch_update_text, s.watch.name, s.release.version, s.watch.version))
+                    ReleaseNotesView(s.release.changesSince(s.watch.version))
+                }
             },
             confirmButton = {
                 TextButton(onClick = { watch.send(s.release, s.watch) }) {

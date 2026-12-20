@@ -1,6 +1,6 @@
 # BodyTempGage
 
-[English](README.md) · **Русский**
+[English](README.md) · **Русский** · [Что нового](CHANGELOG.ru.md)
 
 Бесплатное приложение с открытым исходным кодом для носимого термометра **Xiaomi
 Miaomiaoce MMC-T201-2 / MMC-T201-1**. Работает на **Android-телефонах** и **часах

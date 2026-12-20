@@ -3,6 +3,8 @@ package com.bodytempgage.app.update
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import com.bodytempgage.core.AppVersion
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -10,12 +12,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
+/** The release notes of one published version, as written by the release workflow. */
+data class VersionNotes(val version: String, val body: String)
+
 /** The newest published release and its phone APK. */
 data class ReleaseInfo(
     /** Version from the tag, without the leading `v`. */
     val version: String,
-    /** Release notes (Markdown), possibly empty. */
-    val notes: String,
+    /**
+     * Notes of the recent published releases, newest first (this one included), so the app
+     * can show everything that changed since the installed version. Raw bodies: see
+     * [com.bodytempgage.core.ReleaseNotes] for picking the language.
+     */
+    val history: List<VersionNotes>,
     val apkName: String,
     val apkUrl: String,
     /** `SHA256SUMS` asset, when the release has one. */
@@ -24,13 +33,19 @@ data class ReleaseInfo(
     val wearApkName: String?,
     val wearApkUrl: String?,
     val pageUrl: String,
-)
+) {
+    /** Notes of the versions newer than [installed], newest first. */
+    fun changesSince(installed: String): List<VersionNotes> {
+        val from = AppVersion.parse(installed) ?: return history.take(1)
+        return history.filter { AppVersion.parse(it.version)?.let { v -> v > from } == true }
+    }
+}
 
 /** Minimal GitHub Releases client: the only network access the app makes. */
 object GitHubReleases {
 
     private const val REPO = "AlekseyKapustyanenko/BodyTempGauge"
-    private const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
+    private const val RELEASES_URL = "https://api.github.com/repos/$REPO/releases?per_page=30"
 
     /** Asset name prefix of the phone APK, as published by the release workflow. */
     private const val PHONE_APK_PREFIX = "BodyTempGage-phone-"
@@ -38,9 +53,27 @@ object GitHubReleases {
 
     private const val TIMEOUT_MILLIS = 15_000
 
-    /** Newest non-draft, non-prerelease release that carries a phone APK. */
+    /**
+     * Newest non-draft, non-prerelease release that carries a phone APK, with the notes of
+     * the recent releases. One request: the release list, not `releases/latest`, so the
+     * notes of versions the user skipped come along.
+     */
     suspend fun fetchLatest(): ReleaseInfo = withContext(Dispatchers.IO) {
-        val json = JSONObject(get(LATEST_URL, accept = "application/vnd.github+json"))
+        val list = JSONArray(get(RELEASES_URL, accept = "application/vnd.github+json"))
+        val published = (0 until list.length())
+            .map { list.getJSONObject(it) }
+            .filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
+            .mapNotNull { json ->
+                val version = json.getString("tag_name").removePrefix("v")
+                AppVersion.parse(version)?.let { Triple(it, version, json) }
+            }
+            .sortedByDescending { it.first }
+        val history = published.map { (_, version, json) ->
+            VersionNotes(version, json.optString("body").takeUnless { it == "null" }.orEmpty())
+        }
+        val (_, version, json) = published.firstOrNull { (_, _, json) -> hasPhoneApk(json) }
+            ?: throw IOException("No published release with a phone APK")
+
         val assets = json.getJSONArray("assets")
         var apkName: String? = null
         var apkUrl: String? = null
@@ -52,7 +85,7 @@ object GitHubReleases {
             val name = asset.getString("name")
             val url = asset.getString("browser_download_url")
             when {
-                name.startsWith(PHONE_APK_PREFIX) && name.endsWith(".apk") -> {
+                isPhoneApk(name) -> {
                     apkName = name
                     apkUrl = url
                 }
@@ -64,15 +97,22 @@ object GitHubReleases {
             }
         }
         ReleaseInfo(
-            version = json.getString("tag_name").removePrefix("v"),
-            notes = json.optString("body").takeUnless { it == "null" }.orEmpty(),
-            apkName = apkName ?: throw IOException("No phone APK in the latest release"),
+            version = version,
+            history = history.dropWhile { it.version != version },
+            apkName = apkName!!,
             apkUrl = apkUrl!!,
             checksumsUrl = sumsUrl,
             wearApkName = wearName,
             wearApkUrl = wearUrl,
             pageUrl = json.optString("html_url"),
         )
+    }
+
+    private fun isPhoneApk(name: String) = name.startsWith(PHONE_APK_PREFIX) && name.endsWith(".apk")
+
+    private fun hasPhoneApk(json: JSONObject): Boolean {
+        val assets = json.optJSONArray("assets") ?: return false
+        return (0 until assets.length()).any { isPhoneApk(assets.getJSONObject(it).optString("name")) }
     }
 
     /** The checksum listed for [fileName] in a `sha256sum`-format file, if any. */

@@ -7,6 +7,10 @@
 # "X.Y.Z[-suffix]" and versionCode X*10000 + Y*100 + Z (the watch app adds 100000).
 # A tag with a suffix (v1.3.0-beta1) is published as a pre-release.
 #
+# Release notes: the version's sections of CHANGELOG.md and CHANGELOG.ru.md
+# (scripts/release-notes.sh); the release fails if either is missing. The phone app
+# shows these notes when it offers the update.
+#
 # Signing: with the repository secrets KEYSTORE_BASE64 (the upload keystore, base64),
 # KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD the APKs are signed with that key. Without
 # them they are signed with a throwaway debug key, so such a release cannot be installed
@@ -67,6 +71,12 @@ jobs:
             echo "prerelease=$([[ -n "$suffix" ]] && echo true || echo false)"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Changelog
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+        # Fail before building if CHANGELOG.md / CHANGELOG.ru.md lack this version's section.
+        run: scripts/release-notes.sh "$NAME" > /dev/null
+
       - name: Signing key
         id: signing
         env:
@@ -120,15 +130,7 @@ jobs:
             exit 0
           fi
 
-          {
-            echo "- \`BodyTempGage-phone-$NAME.apk\`: install on the phone."
-            echo "- \`BodyTempGage-wear-$NAME.apk\`: install on the Wear OS watch (\`adb install\`)."
-            if [[ "$SIGNED" != true ]]; then
-              echo
-              echo "> **Debug-signed build.** It cannot be installed over a previous release:"
-              echo "> uninstall the app first (on the phone and on the watch)."
-            fi
-          } > notes.md
+          scripts/release-notes.sh "$NAME" "$SIGNED" > notes.md
 
           flags=()
           [[ "$PRERELEASE" == true ]] && flags+=(--prerelease)
