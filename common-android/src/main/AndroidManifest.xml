@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Alarm-style alerts vibrate until dismissed. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application>
 
         <!-- Receives phone <-> watch settings updates over the Wearable Data Layer, even when
@@ -16,5 +19,10 @@
                     android:pathPrefix="/settings" />
             </intent-filter>
         </service>
+
+        <!-- "Dismiss" on an alarm notification (see common.alarm.Alarm). -->
+        <receiver
+            android:name="com.bodytempgage.common.alarm.AlarmDismissReceiver"
+            android:exported="false" />
     </application>
 </manifest>

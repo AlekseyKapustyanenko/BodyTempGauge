@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import com.bodytempgage.common.alarm.Alarm
+import com.bodytempgage.common.alarm.AlarmKind
 import com.bodytempgage.app.R
 import com.bodytempgage.app.ui.MainActivity
 
@@ -45,6 +47,20 @@ object Notifications {
                 context.getString(R.string.notif_channel_warnings),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
+        )
+        Alarm.createChannel(context, context.getString(R.string.notif_channel_alarm))
+    }
+
+    /** Ring an alarm-clock style alert for [kind] until the user dismisses it. */
+    fun raiseAlarm(context: Context, kind: AlarmKind, title: String, text: String) {
+        Alarm.raise(
+            context = context,
+            kind = kind,
+            smallIcon = R.drawable.ic_stat_thermometer,
+            title = title,
+            text = text,
+            dismissLabel = context.getString(R.string.alarm_dismiss),
+            contentIntent = contentIntent(context),
         )
     }
 

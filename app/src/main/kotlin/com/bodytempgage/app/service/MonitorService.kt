@@ -13,7 +13,10 @@ import com.bodytempgage.app.R
 import com.bodytempgage.common.ble.BleEngine
 import com.bodytempgage.common.data.AppSettings
 import com.bodytempgage.common.TempFormat
+import com.bodytempgage.common.alarm.Alarm
+import com.bodytempgage.common.alarm.AlarmKind
 import com.bodytempgage.core.OffBodyMonitor
+import com.bodytempgage.core.SignalLossMonitor
 import com.bodytempgage.core.TempEvent
 import com.bodytempgage.core.ThresholdMonitor
 import kotlinx.coroutines.delay
@@ -41,6 +44,9 @@ class MonitorService : LifecycleService() {
     /** Notify once per wear session when the gauge comes off the skin. */
     private val offBodyMonitor = OffBodyMonitor()
 
+    /** Ring once per outage when the gauge stops being heard. */
+    private val signalLossMonitor = SignalLossMonitor()
+
     override fun onCreate() {
         super.onCreate()
         val container = BodyTempGageApp.container(this)
@@ -54,6 +60,7 @@ class MonitorService : LifecycleService() {
         container.bleEngine.start(BleEngine.Client.SERVICE)
         _isRunning.value = true
 
+        val startMillis = System.currentTimeMillis()
         val manager = getSystemService(NotificationManager::class.java)
 
         lifecycleScope.launch {
@@ -92,12 +99,18 @@ class MonitorService : LifecycleService() {
             }
         }
 
-        // Flag stale data in the notification when the gauge disappears.
+        // Flag stale data in the notification when the gauge disappears, and ring the
+        // signal-lost alarm.
         lifecycleScope.launch {
             while (true) {
-                delay(60_000)
+                delay(STALE_CHECK_MILLIS)
+                val now = System.currentTimeMillis()
+                // Only readings from this run: a stale one from before must not ring at start.
+                val lastThisRun = container.readings.latest.value?.timestampMillis
+                    ?.takeIf { it >= startMillis }
+                checkSignalLoss(lastThisRun, now)
                 val last = container.readings.latest.value?.timestampMillis ?: 0L
-                if (System.currentTimeMillis() - last > STALE_AFTER_MILLIS) {
+                if (now - last > STALE_AFTER_MILLIS) {
                     manager.notify(
                         Notifications.STATUS_NOTIFICATION_ID,
                         Notifications.statusNotification(
@@ -119,14 +132,19 @@ class MonitorService : LifecycleService() {
             ?: return
         val tempText = TempFormat.format(bodyTempC, settings.useFahrenheit)
         when (event) {
-            TempEvent.HIGH_ALERT -> manager.notify(
-                Notifications.ALERT_NOTIFICATION_ID,
-                Notifications.alertNotification(this, getString(R.string.notif_fever_title), tempText),
+            // HH / LL: ring like an alarm clock until dismissed.
+            TempEvent.HIGH_ALERT -> Notifications.raiseAlarm(
+                this,
+                AlarmKind.TEMPERATURE,
+                getString(R.string.notif_fever_title),
+                getString(R.string.notif_temp_text, tempText),
             )
 
-            TempEvent.LOW_ALERT -> manager.notify(
-                Notifications.ALERT_NOTIFICATION_ID,
-                Notifications.alertNotification(this, getString(R.string.notif_low_title), tempText),
+            TempEvent.LOW_ALERT -> Notifications.raiseAlarm(
+                this,
+                AlarmKind.TEMPERATURE,
+                getString(R.string.notif_low_title),
+                getString(R.string.notif_temp_text, tempText),
             )
 
             TempEvent.HIGH_WARNING -> manager.notify(
@@ -147,9 +165,26 @@ class MonitorService : LifecycleService() {
         timestampMillis: Long,
     ) {
         if (offBodyMonitor.check(hasBodyEstimate, timestampMillis)) {
-            manager.notify(
-                Notifications.NOT_WORN_NOTIFICATION_ID,
-                Notifications.notWornNotification(this),
+            Notifications.raiseAlarm(
+                this,
+                AlarmKind.OFF_BODY,
+                getString(R.string.notif_not_worn_title),
+                getString(R.string.notif_not_worn_text),
+            )
+        }
+    }
+
+    /** Ring once per outage when the gauge heard during this run goes silent. */
+    private fun checkSignalLoss(lastReadingMillis: Long?, nowMillis: Long) {
+        if (signalLossMonitor.check(lastReadingMillis, nowMillis)) {
+            Notifications.raiseAlarm(
+                this,
+                AlarmKind.SIGNAL_LOST,
+                getString(R.string.alarm_signal_title),
+                getString(
+                    R.string.alarm_signal_text,
+                    (SignalLossMonitor.DEFAULT_LOST_AFTER_MILLIS / 60_000L).toInt(),
+                ),
             )
         }
     }
@@ -172,11 +207,16 @@ class MonitorService : LifecycleService() {
     override fun onDestroy() {
         BodyTempGageApp.container(this).bleEngine.stop(BleEngine.Client.SERVICE)
         _isRunning.value = false
+        // Monitoring turned off: nothing left to ring about.
+        Alarm.dismissAll(this)
         super.onDestroy()
     }
 
     companion object {
         private const val STALE_AFTER_MILLIS = 5 * 60_000L
+
+        /** Cadence of the stale-data / signal-loss check. */
+        private const val STALE_CHECK_MILLIS = 30_000L
         private const val ALERT_COOLDOWN_MILLIS = 5 * 60_000L
         private const val REARM_HYSTERESIS_C = 0.2
         private const val LOW_BATTERY_PERCENT = 15

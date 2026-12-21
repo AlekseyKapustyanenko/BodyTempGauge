@@ -6,6 +6,17 @@ The section for a version is published in its GitHub release and shown in the ap
 it offers the update. Add the next version's section here (and in `CHANGELOG.ru.md`)
 before pushing its tag.
 
+## 1.3.0
+
+- **Alarms you have to switch off.** When the body temperature reaches the high (HH) or
+  low (LL) alert threshold, when the gauge comes off the body, or when there has been no
+  signal from it for 5 minutes, the phone and the watch now ring like an alarm clock: the
+  alarm sound repeats (also in silent mode) and the device vibrates until you tap
+  **Dismiss** on the notification (on the watch, swiping it away also dismisses it).
+  Warnings for the inner thresholds stay ordinary notifications.
+- On the watch, monitoring no longer turns itself off while an alarm is ringing; it
+  turns off after you dismiss it if the gauge is still silent.
+
 ## 1.2.1
 
 - Fixed: on the watch, background monitoring again turns itself off when the gauge is

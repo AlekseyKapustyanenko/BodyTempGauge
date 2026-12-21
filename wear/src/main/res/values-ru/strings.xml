@@ -72,6 +72,10 @@
 
     <!-- Notifications -->
     <string name="notif_channel_status">Статус мониторинга</string>
+    <string name="notif_channel_alarm">Тревоги</string>
+    <string name="alarm_dismiss">Выключить</string>
+    <string name="alarm_signal_title">Нет сигнала от датчика!</string>
+    <string name="alarm_signal_text">Термометр не на связи %1$d мин — проверьте, что он включён и рядом</string>
     <string name="notif_channel_alerts">Оповещения о температуре</string>
     <string name="notif_channel_warnings">Предупреждения о температуре</string>
     <string name="notif_monitoring_title">Мониторинг температуры</string>
