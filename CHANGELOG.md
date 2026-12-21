@@ -13,6 +13,9 @@ before pushing its tag.
   pinch to zoom in or out; scroll back to the right edge (or tap a range) to follow new
   readings again. The time axis now has labels along its whole length.
 - The phone now keeps 24 hours of history instead of 12.
+- Fixed: on the watch, background monitoring again turns itself off when the gauge is
+  switched off. Old signals the system repeated after a scan restart no longer count as
+  fresh data.
 
 ## 1.1.1
 
