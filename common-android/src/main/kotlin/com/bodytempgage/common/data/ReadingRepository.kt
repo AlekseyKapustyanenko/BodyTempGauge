@@ -155,6 +155,6 @@ class ReadingRepository(
 
     private companion object {
         const val MIN_SAMPLE_INTERVAL_MILLIS = 15_000L
-        const val HISTORY_WINDOW_MILLIS = 12 * 60 * 60_000L
+        const val HISTORY_WINDOW_MILLIS = 24 * 60 * 60_000L
     }
 }

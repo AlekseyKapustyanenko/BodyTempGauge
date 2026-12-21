@@ -248,7 +248,7 @@ fun MainScreen(
                         nowMillis = now,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp),
+                            .height(260.dp),
                     )
                 }
             }

@@ -85,6 +85,11 @@
     <!-- Chart -->
     <string name="chart_title">История</string>
     <string name="chart_empty">Сбор данных — график появится после нескольких измерений.</string>
+    <string name="chart_range_15m">15 мин</string>
+    <string name="chart_range_1h">1 ч</string>
+    <string name="chart_range_3h">3 ч</string>
+    <string name="chart_range_12h">12 ч</string>
+    <string name="chart_range_24h">24 ч</string>
     <!-- Обновления -->
     <string name="updates_title">Обновления</string>
     <string name="updates_check_auto">Проверять обновления</string>
