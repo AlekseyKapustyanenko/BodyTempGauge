@@ -20,6 +20,7 @@ import android.os.ParcelUuid
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.bodytempgage.common.data.ReadingRepository
+import com.bodytempgage.core.AdvertisementFreshness
 import com.bodytempgage.core.MiBeaconParser
 import com.bodytempgage.core.ScanStartLimiter
 import com.bodytempgage.core.T201Decoder
@@ -57,11 +58,13 @@ class BleEngine(
     private val manager get() = appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
     private val handler = Handler(Looper.getMainLooper())
     private val startLimiter = ScanStartLimiter()
+    private val freshness = AdvertisementFreshness()
 
     /** Scan mode of the scan currently running, or null when none is. */
     private var runningMode: Int? = null
 
     /** When the running scan started and when it last delivered anything (elapsed realtime). */
+    @Volatile
     private var scanStartedAt = 0L
     @Volatile
     private var lastResultAt = 0L
@@ -70,12 +73,10 @@ class BleEngine(
 
     private val callback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
-            lastResultAt = SystemClock.elapsedRealtime()
             handleResult(result)
         }
 
         override fun onBatchScanResults(results: List<ScanResult>) {
-            lastResultAt = SystemClock.elapsedRealtime()
             results.forEach(::handleResult)
         }
 
@@ -227,6 +228,9 @@ class BleEngine(
             .setScanMode(wantedMode)
             .build()
 
+        // Set before starting: results can arrive on a binder thread before startScan returns,
+        // and anything received before this moment is a replay (see AdvertisementFreshness).
+        scanStartedAt = now
         val started = runCatching { scanner.startScan(filters, settings, callback) }.isSuccess
         startLimiter.recordStart(now)
         if (!started) {
@@ -235,7 +239,6 @@ class BleEngine(
             return
         }
         runningMode = wantedMode
-        scanStartedAt = now
         _state.value = ScanState.SCANNING
     }
 
@@ -250,8 +253,26 @@ class BleEngine(
         val record = result.scanRecord ?: return
         val serviceData = record.getServiceData(MIBEACON_UUID) ?: return
         val frame = MiBeaconParser.parse(serviceData) ?: return
+
+        // When the radio actually received it (elapsed realtime). Stacks can hand back cached
+        // advertisements on a scan restart; stamping those "now" kept a switched-off gauge
+        // looking alive, so background monitoring never auto-disabled.
+        val nowElapsed = SystemClock.elapsedRealtime()
+        val receivedElapsed = (result.timestampNanos / 1_000_000L)
+            .takeIf { it in 1..nowElapsed } ?: nowElapsed
+        val fresh = freshness.isFresh(
+            mac = result.device.address,
+            frameCounter = frame.frameCounter,
+            payload = serviceData,
+            receivedAtMillis = receivedElapsed,
+            scanStartedAtMillis = scanStartedAt,
+        )
+        if (!fresh) return
+        lastResultAt = nowElapsed
+
+        val receivedWallClock = System.currentTimeMillis() - (nowElapsed - receivedElapsed)
         // Any MiBeacon carrying object 0x2000 is a body thermometer (MMC-T201-1/-2).
-        val reading = T201Decoder.decode(frame, System.currentTimeMillis()) ?: return
+        val reading = T201Decoder.decode(frame, receivedWallClock) ?: return
         readings.report(
             mac = result.device.address,
             name = record.deviceName,
