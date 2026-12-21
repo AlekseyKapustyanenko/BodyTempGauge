@@ -6,6 +6,14 @@ The section for a version is published in its GitHub release and shown in the ap
 it offers the update. Add the next version's section here (and in `CHANGELOG.ru.md`)
 before pushing its tag.
 
+## 1.2.0
+
+- **History chart: ranges, scrolling and zoom.** Buttons above the chart show the last
+  15 minutes, 1, 3, 12 or 24 hours. Drag the chart sideways to look back in time and
+  pinch to zoom in or out; scroll back to the right edge (or tap a range) to follow new
+  readings again. The time axis now has labels along its whole length.
+- The phone now keeps 24 hours of history instead of 12.
+
 ## 1.1.1
 
 - Maintenance release to check updates: the app now updates itself from version 1.1.0,
