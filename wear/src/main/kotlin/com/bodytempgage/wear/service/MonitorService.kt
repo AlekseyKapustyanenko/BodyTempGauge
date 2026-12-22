@@ -14,7 +14,10 @@ import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUp
 import com.bodytempgage.common.TempFormat
 import com.bodytempgage.common.ble.BleEngine
 import com.bodytempgage.common.data.AppSettings
+import com.bodytempgage.common.alarm.Alarm
+import com.bodytempgage.common.alarm.AlarmKind
 import com.bodytempgage.core.OffBodyMonitor
+import com.bodytempgage.core.SignalLossMonitor
 import com.bodytempgage.core.TempEvent
 import com.bodytempgage.core.ThresholdMonitor
 import com.bodytempgage.wear.R
@@ -48,6 +51,9 @@ class MonitorService : LifecycleService() {
 
     /** Notify once per wear session when the gauge comes off the skin. */
     private val offBodyMonitor = OffBodyMonitor()
+
+    /** Ring once per outage when the gauge stops being heard. */
+    private val signalLossMonitor = SignalLossMonitor()
 
     override fun onCreate() {
         super.onCreate()
@@ -121,6 +127,8 @@ class MonitorService : LifecycleService() {
                 delay(STALE_CHECK_MILLIS)
                 val lastReading = container.readings.latest.value?.timestampMillis ?: 0L
                 val now = System.currentTimeMillis()
+                // Only readings from this run: a stale one from before must not ring at start.
+                checkSignalLoss(lastReading.takeIf { it >= startMillis }, now)
                 if (now - lastReading > STALE_AFTER_MILLIS) {
                     manager.notify(
                         Notifications.STATUS_NOTIFICATION_ID,
@@ -132,7 +140,9 @@ class MonitorService : LifecycleService() {
                 }
 
                 val autoDisableMinutes = container.settings.flow.first().autoDisableMinutes
-                if (autoDisableMinutes > 0) {
+                // Never stop monitoring (and with it the alarm) while an alarm is ringing:
+                // auto-disable waits until the user has dismissed it.
+                if (autoDisableMinutes > 0 && !Alarm.isRinging()) {
                     // Count silence from service start so a stale reading from a previous run
                     // can't trip the timer the moment monitoring turns back on.
                     val lastData = maxOf(startMillis, lastReading)
@@ -164,14 +174,19 @@ class MonitorService : LifecycleService() {
             ?: return
         val tempText = TempFormat.format(bodyTempC, settings.useFahrenheit)
         when (event) {
-            TempEvent.HIGH_ALERT -> manager.notify(
-                Notifications.ALERT_NOTIFICATION_ID,
-                Notifications.alertNotification(this, getString(R.string.notif_fever_title), tempText),
+            // HH / LL: ring like an alarm clock until dismissed.
+            TempEvent.HIGH_ALERT -> Notifications.raiseAlarm(
+                this,
+                AlarmKind.TEMPERATURE,
+                getString(R.string.notif_fever_title),
+                getString(R.string.notif_temp_text, tempText),
             )
 
-            TempEvent.LOW_ALERT -> manager.notify(
-                Notifications.ALERT_NOTIFICATION_ID,
-                Notifications.alertNotification(this, getString(R.string.notif_low_title), tempText),
+            TempEvent.LOW_ALERT -> Notifications.raiseAlarm(
+                this,
+                AlarmKind.TEMPERATURE,
+                getString(R.string.notif_low_title),
+                getString(R.string.notif_temp_text, tempText),
             )
 
             TempEvent.HIGH_WARNING -> manager.notify(
@@ -192,9 +207,26 @@ class MonitorService : LifecycleService() {
         timestampMillis: Long,
     ) {
         if (offBodyMonitor.check(hasBodyEstimate, timestampMillis)) {
-            manager.notify(
-                Notifications.NOT_WORN_NOTIFICATION_ID,
-                Notifications.notWornNotification(this),
+            Notifications.raiseAlarm(
+                this,
+                AlarmKind.OFF_BODY,
+                getString(R.string.notif_not_worn_title),
+                getString(R.string.notif_not_worn_text),
+            )
+        }
+    }
+
+    /** Ring once per outage when the gauge heard during this run goes silent. */
+    private fun checkSignalLoss(lastReadingMillis: Long?, nowMillis: Long) {
+        if (signalLossMonitor.check(lastReadingMillis, nowMillis)) {
+            Notifications.raiseAlarm(
+                this,
+                AlarmKind.SIGNAL_LOST,
+                getString(R.string.alarm_signal_title),
+                getString(
+                    R.string.alarm_signal_text,
+                    (SignalLossMonitor.DEFAULT_LOST_AFTER_MILLIS / 60_000L).toInt(),
+                ),
             )
         }
     }
@@ -217,6 +249,8 @@ class MonitorService : LifecycleService() {
     override fun onDestroy() {
         WearApp.container(this).bleEngine.stop(BleEngine.Client.SERVICE)
         _isRunning.value = false
+        // Monitoring turned off: nothing left to ring about.
+        Alarm.dismissAll(this)
         // Monitoring stopped (settings toggle, phone/app, or auto-disable): refresh the tile and
         // complication so the Monitor toggle drops back to "Off" and the stale temperature clears
         // right away instead of lingering until the freshness window expires.

@@ -66,6 +66,10 @@
 
     <!-- Notifications -->
     <string name="notif_channel_status">Monitoring status</string>
+    <string name="notif_channel_alarm">Alarms</string>
+    <string name="alarm_dismiss">Dismiss</string>
+    <string name="alarm_signal_title">No signal from the gauge!</string>
+    <string name="alarm_signal_text">The thermometer has not been heard for %1$d min — check that it is on and nearby</string>
     <string name="notif_channel_alerts">Temperature alerts</string>
     <string name="notif_channel_warnings">Temperature warnings</string>
     <string name="notif_monitoring_title">Monitoring temperature</string>
