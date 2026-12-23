@@ -21,6 +21,11 @@ data class AppSettings(
     val displayMode: DisplayMode = DisplayMode.BODY,
     val useFahrenheit: Boolean = false,
     val alertEnabled: Boolean = true,
+    /**
+     * Alert only when the temperature actually crosses a threshold from its normal side, not
+     * when the first readings are already past it (e.g. the gauge was just put on).
+     */
+    val alertOnCrossingOnly: Boolean = false,
     /** High alert: fever. */
     val alertHighC: Double = 37.5,
     /** High warning: elevated, below the alert threshold. */
@@ -68,6 +73,7 @@ class SettingsRepository(private val context: Context) {
         val displayMode = stringPreferencesKey("display_mode")
         val useFahrenheit = booleanPreferencesKey("use_fahrenheit")
         val alertEnabled = booleanPreferencesKey("alert_enabled")
+        val alertOnCrossingOnly = booleanPreferencesKey("alert_on_crossing_only")
 
         // The high-alert key predates the other thresholds, hence the generic name.
         val alertHighC = doublePreferencesKey("alert_threshold_c")
@@ -88,6 +94,7 @@ class SettingsRepository(private val context: Context) {
                 ?: DisplayMode.BODY,
             useFahrenheit = p[Keys.useFahrenheit] ?: false,
             alertEnabled = p[Keys.alertEnabled] ?: true,
+            alertOnCrossingOnly = p[Keys.alertOnCrossingOnly] ?: false,
             alertHighC = p[Keys.alertHighC] ?: 37.5,
             warnHighC = p[Keys.warnHighC] ?: 37.0,
             warnLowC = p[Keys.warnLowC] ?: 35.5,
@@ -122,6 +129,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAlertEnabled(value: Boolean) {
         context.dataStore.edit { it[Keys.alertEnabled] = value }
+    }
+
+    suspend fun setAlertOnCrossingOnly(value: Boolean) {
+        context.dataStore.edit { it[Keys.alertOnCrossingOnly] = value }
     }
 
     suspend fun setAlertHighC(value: Double) {
@@ -165,6 +176,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.displayMode] = snapshot.displayMode.name
             p[Keys.useFahrenheit] = snapshot.useFahrenheit
             p[Keys.alertEnabled] = snapshot.alertEnabled
+            p[Keys.alertOnCrossingOnly] = snapshot.alertOnCrossingOnly
             p[Keys.alertHighC] = snapshot.alertHighC
             p[Keys.warnHighC] = snapshot.warnHighC
             p[Keys.warnLowC] = snapshot.warnLowC

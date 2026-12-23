@@ -12,6 +12,7 @@ fun AppSettings.toSnapshot(updatedAt: Long): SettingsSnapshot = SettingsSnapshot
     displayMode = displayMode,
     useFahrenheit = useFahrenheit,
     alertEnabled = alertEnabled,
+    alertOnCrossingOnly = alertOnCrossingOnly,
     alertHighC = alertHighC,
     warnHighC = warnHighC,
     warnLowC = warnLowC,
@@ -27,6 +28,7 @@ fun SettingsSnapshot.toDataMap(): DataMap = DataMap().also { dm ->
     dm.putString(SyncContract.KEY_DISPLAY_MODE, displayMode.name)
     dm.putBoolean(SyncContract.KEY_USE_FAHRENHEIT, useFahrenheit)
     dm.putBoolean(SyncContract.KEY_ALERT_ENABLED, alertEnabled)
+    dm.putBoolean(SyncContract.KEY_ALERT_ON_CROSSING_ONLY, alertOnCrossingOnly)
     dm.putDouble(SyncContract.KEY_ALERT_HIGH_C, alertHighC)
     dm.putDouble(SyncContract.KEY_WARN_HIGH_C, warnHighC)
     dm.putDouble(SyncContract.KEY_WARN_LOW_C, warnLowC)
@@ -45,6 +47,8 @@ fun DataMap.toSettingsSnapshot(fallback: SettingsSnapshot): SettingsSnapshot {
         displayMode = mode,
         useFahrenheit = getBoolean(SyncContract.KEY_USE_FAHRENHEIT, fallback.useFahrenheit),
         alertEnabled = getBoolean(SyncContract.KEY_ALERT_ENABLED, fallback.alertEnabled),
+        alertOnCrossingOnly =
+            getBoolean(SyncContract.KEY_ALERT_ON_CROSSING_ONLY, fallback.alertOnCrossingOnly),
         alertHighC = getDouble(SyncContract.KEY_ALERT_HIGH_C, fallback.alertHighC),
         warnHighC = getDouble(SyncContract.KEY_WARN_HIGH_C, fallback.warnHighC),
         warnLowC = getDouble(SyncContract.KEY_WARN_LOW_C, fallback.warnLowC),

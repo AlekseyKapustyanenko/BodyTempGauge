@@ -104,6 +104,14 @@ fun SettingsScreen(
                         },
                     )
                     if (settings.alertEnabled) {
+                        SettingSwitchRow(
+                            title = stringResource(R.string.alert_crossing_only),
+                            subtitle = stringResource(R.string.alert_crossing_only_desc),
+                            checked = settings.alertOnCrossingOnly,
+                            onCheckedChange = {
+                                scope.launch { container.settings.setAlertOnCrossingOnly(it) }
+                            },
+                        )
                         HorizontalDivider()
                         // Thresholds keep the order alertLow < warnLow < warnHigh < alertHigh.
                         ThresholdRow(

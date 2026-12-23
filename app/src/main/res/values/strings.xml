@@ -35,6 +35,8 @@
     <string name="unit_fahrenheit">Show temperature in Fahrenheit (°F)</string>
     <string name="fever_alert">Temperature alerts</string>
     <string name="fever_alert_desc">Notify when body temperature goes above or below the thresholds</string>
+    <string name="alert_crossing_only">Only when crossing a threshold</string>
+    <string name="alert_crossing_only_desc">Stay quiet if the temperature is already past the threshold when measuring starts, e.g. right after you put the gauge on</string>
     <string name="alert_threshold_high">High alert</string>
     <string name="warn_threshold_high">High warning</string>
     <string name="warn_threshold_low">Low warning</string>

@@ -130,6 +130,28 @@ fun SettingsScreen(
                 )
             }
 
+            if (settings.alertEnabled) {
+                item {
+                    ToggleChip(
+                        checked = settings.alertOnCrossingOnly,
+                        onCheckedChange = {
+                            scope.launch { container.settings.setAlertOnCrossingOnly(it) }
+                        },
+                        label = { Text(stringResource(R.string.alert_crossing_only), maxLines = 2) },
+                        secondaryLabel = {
+                            Text(stringResource(R.string.alert_crossing_only_desc), maxLines = 2)
+                        },
+                        toggleControl = {
+                            androidx.wear.compose.material.Icon(
+                                imageVector = ToggleChipDefaults.switchIcon(settings.alertOnCrossingOnly),
+                                contentDescription = null,
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
             item {
                 ToggleChip(
                     checked = settings.useFahrenheit,

@@ -14,6 +14,7 @@ object SyncContract {
     const val KEY_DISPLAY_MODE = "display_mode"
     const val KEY_USE_FAHRENHEIT = "use_fahrenheit"
     const val KEY_ALERT_ENABLED = "alert_enabled"
+    const val KEY_ALERT_ON_CROSSING_ONLY = "alert_on_crossing_only"
 
     // The high-alert key predates the other thresholds, hence the generic name (matches DataStore).
     const val KEY_ALERT_HIGH_C = "alert_threshold_c"

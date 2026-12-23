@@ -12,6 +12,7 @@ class SettingsSnapshotTest {
         displayMode: DisplayMode = DisplayMode.BODY,
         useFahrenheit: Boolean = false,
         alertEnabled: Boolean = true,
+        alertOnCrossingOnly: Boolean = false,
         alertHighC: Double = 37.5,
         warnHighC: Double = 37.0,
         warnLowC: Double = 35.5,
@@ -23,6 +24,7 @@ class SettingsSnapshotTest {
         displayMode = displayMode,
         useFahrenheit = useFahrenheit,
         alertEnabled = alertEnabled,
+        alertOnCrossingOnly = alertOnCrossingOnly,
         alertHighC = alertHighC,
         warnHighC = warnHighC,
         warnLowC = warnLowC,
@@ -41,6 +43,7 @@ class SettingsSnapshotTest {
         assertFalse(snapshot().sameContentAs(snapshot(mac = "11:22:33:44:55:66")))
         assertFalse(snapshot().sameContentAs(snapshot(displayMode = DisplayMode.GAUGE)))
         assertFalse(snapshot().sameContentAs(snapshot(useFahrenheit = true)))
+        assertFalse(snapshot().sameContentAs(snapshot(alertOnCrossingOnly = true)))
     }
 
     @Test

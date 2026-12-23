@@ -17,6 +17,7 @@ data class SettingsSnapshot(
     val displayMode: DisplayMode,
     val useFahrenheit: Boolean,
     val alertEnabled: Boolean,
+    val alertOnCrossingOnly: Boolean,
     val alertHighC: Double,
     val warnHighC: Double,
     val warnLowC: Double,
@@ -30,6 +31,7 @@ data class SettingsSnapshot(
             displayMode == other.displayMode &&
             useFahrenheit == other.useFahrenheit &&
             alertEnabled == other.alertEnabled &&
+            alertOnCrossingOnly == other.alertOnCrossingOnly &&
             alertHighC == other.alertHighC &&
             warnHighC == other.warnHighC &&
             warnLowC == other.warnLowC &&

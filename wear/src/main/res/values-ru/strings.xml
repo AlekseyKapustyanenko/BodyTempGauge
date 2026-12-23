@@ -35,6 +35,8 @@
     <string name="fever_alert">Оповещения о температуре</string>
     <string name="alert_on_hint">Оповещать при выходе за пороги</string>
     <string name="alert_off_hint">Оповещения выключены</string>
+    <string name="alert_crossing_only">Только при пересечении порога</string>
+    <string name="alert_crossing_only_desc">Без оповещений сразу после надевания</string>
     <string name="alert_threshold_high">Тревога: высокая</string>
     <string name="warn_threshold_high">Предупреждение: высокая</string>
     <string name="warn_threshold_low">Предупреждение: низкая</string>
