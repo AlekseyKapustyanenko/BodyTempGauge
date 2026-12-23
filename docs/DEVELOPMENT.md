@@ -70,7 +70,7 @@ only network access the apps make (the Wear app has no `INTERNET` permission).
 
 The watch app reads the thermometer **directly** over BLE advertisements (it does not proxy
 through the phone), shows the same temperatures, and raises the same fever / low-temperature
-alerts. Alarm thresholds, the selected gauge, display mode, °F and alerts-on/off are **synced
+alerts. Alarm thresholds, the selected gauge, display mode, °F, alerts-on/off and crossing-only alerts are **synced
 both ways** with the phone over the Wearable Data Layer — change them on either device and the
 other follows (last-write-wins). To spare the watch battery, background monitoring
 **auto-disables** after a configurable number of minutes with no reading from the gauge

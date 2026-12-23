@@ -6,6 +6,15 @@ The section for a version is published in its GitHub release and shown in the ap
 it offers the update. Add the next version's section here (and in `CHANGELOG.ru.md`)
 before pushing its tag.
 
+## 1.4.0
+
+- **New setting: alert only when crossing a threshold.** Turn on **Only when crossing a
+  threshold** in Settings to stop the low-temperature alert that comes right after you put
+  the gauge on. A low alert then needs the temperature to have been above the threshold
+  first, and a high alert needs it to have been below. The setting is off by default and
+  syncs between the phone and the watch. While it is on, a temperature that is already
+  past a threshold when measuring starts does not raise an alert.
+
 ## 1.3.0
 
 - **Alarms you have to switch off.** When the body temperature reaches the high (HH) or

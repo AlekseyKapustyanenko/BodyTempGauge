@@ -35,6 +35,8 @@
     <string name="fever_alert">Temperature alerts</string>
     <string name="alert_on_hint">Warn on threshold crossings</string>
     <string name="alert_off_hint">Temperature alerts off</string>
+    <string name="alert_crossing_only">Only when crossing a threshold</string>
+    <string name="alert_crossing_only_desc">Quiet right after putting the gauge on</string>
     <string name="alert_threshold_high">High alert</string>
     <string name="warn_threshold_high">High warning</string>
     <string name="warn_threshold_low">Low warning</string>

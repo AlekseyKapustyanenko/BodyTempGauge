@@ -112,7 +112,7 @@ class MonitorService : LifecycleService() {
                     }
 
                     if (settings.alertEnabled && bodyTempC != null) {
-                        checkThresholds(manager, bodyTempC, settings)
+                        checkThresholds(manager, bodyTempC, reading.timestampMillis, settings)
                     }
                     checkBattery(manager, reading.batteryPercent)
                     checkOffBody(manager, bodyTempC != null, reading.timestampMillis)
@@ -168,10 +168,16 @@ class MonitorService : LifecycleService() {
     private fun checkThresholds(
         manager: NotificationManager,
         bodyTempC: Double,
+        timestampMillis: Long,
         settings: AppSettings,
     ) {
-        val event = thresholdMonitor.check(bodyTempC, settings.thresholds, System.currentTimeMillis())
-            ?: return
+        // The reading's own time: a settings change re-delivers the last reading, however old.
+        val event = thresholdMonitor.check(
+            bodyTempC,
+            settings.thresholds,
+            timestampMillis,
+            crossingOnly = settings.alertOnCrossingOnly,
+        ) ?: return
         val tempText = TempFormat.format(bodyTempC, settings.useFahrenheit)
         when (event) {
             // HH / LL: ring like an alarm clock until dismissed.
@@ -207,6 +213,7 @@ class MonitorService : LifecycleService() {
         timestampMillis: Long,
     ) {
         if (offBodyMonitor.check(hasBodyEstimate, timestampMillis)) {
+            thresholdMonitor.onGaugeRemoved()
             Notifications.raiseAlarm(
                 this,
                 AlarmKind.OFF_BODY,
